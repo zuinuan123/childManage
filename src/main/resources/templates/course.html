@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>课程管理</title>
+    <link href="/childManage/css/bootstrap-5.3.6-dist/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-5">
+    <h2 class="mb-4">课程管理</h2>
+    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addModal">新增课程</button>
+    <table class="table table-bordered table-hover">
+        <thead class="table-light">
+        <tr>
+            <th>ID</th>
+            <th>课程名</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="course : ${courses}">
+            <td th:text="${course.course}"></td>
+            <td th:text="${course.coname}"></td>
+            <td>
+                <button class="btn btn-sm btn-warning"
+                        data-bs-toggle="modal"
+                        data-bs-target="#editModal"
+                        th:attr="data-id=${course.course},data-coname=${course.coname}">
+                    编辑
+                </button>
+                <form th:action="@{/course/delete/{id}(id=${course.course})}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('确定删除吗？')">删除</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<div th:if="${errorMsg}" class="alert alert-danger">
+    <span th:text="${errorMsg}"></span>
+    <ul>
+        <li th:each="id,iterStat : ${teacherIds}" th:text="'ID: ' + ${id} + '，姓名: ' + ${teacherNames[iterStat.index]}"></li>
+    </ul>
+</div>
+
+<!-- 新增课程模态框 -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form th:action="@{/course/add}" method="post" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">新增课程</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">课程名</label>
+                    <input type="text" class="form-control" name="coname" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary">保存</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 编辑课程模态框 -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form th:action="@{/course/edit}" method="post" class="modal-content">
+            <input type="hidden" name="course" id="edit-course-id">
+            <div class="modal-header">
+                <h5 class="modal-title">编辑课程</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">课程名</label>
+                    <input type="text" class="form-control" name="coname" id="edit-coname" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary">保存</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/childManage/js/bootstrap-5.3.6-dist/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var editModal = document.getElementById('editModal');
+        editModal.addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget;
+            document.getElementById('edit-course-id').value = button.getAttribute('data-id');
+            document.getElementById('edit-coname').value = button.getAttribute('data-coname');
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: childManage
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://db.furrysky.com/childmanage?useSSL=true&useUnicode=true&characterEncoding=utf8&serverTimezone=GMT%2B8
+    username: appuser
+    password: qepnic-voqBet-fofvy7
+  thymeleaf:
+    prefix: classpath:/templates/
+    cache: false
+  messages:
+    basename: i18n.message
+
+server:
+  port: 8081
+  servlet:
+    context-path: /childManage
+
+mybatis:
+  type-aliases-package: com.niit.childManage.pojo
+  mapper-locations: classpath:com.niit.childManage.mapper/*Mapper.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.niit.childManage.mapper.AdminMapper">
+
+    <select id="selectById" resultType="com.niit.childManage.pojo.Admin">
+        SELECT * FROM admin WHERE id = #{id}
+    </select>
+
+    <select id="selectAll" resultType="com.niit.childManage.pojo.Admin">
+        SELECT * FROM admin
+    </select>
+
+    <insert id="insert" parameterType="com.niit.childManage.pojo.Admin">
+        INSERT INTO admin (name, password) VALUES (#{name}, #{password})
+    </insert>
+
+    <update id="update" parameterType="com.niit.childManage.pojo.Admin">
+        UPDATE admin SET name=#{name}, password=#{password} WHERE id=#{id}
+    </update>
+
+    <delete id="delete" parameterType="int">
+        DELETE FROM admin WHERE id=#{id}
+    </delete>
+</mapper>

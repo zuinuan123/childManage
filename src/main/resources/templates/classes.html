@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>班级管理</title>
+    <link href="/childManage/css/bootstrap-5.3.6-dist/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-5">
+    <h2 class="mb-4">班级管理</h2>
+
+    <!-- 年级筛选下拉框 -->
+    <div class="row mb-3">
+        <div class="col-auto">
+            <label for="gradeFilter" class="form-label">按年级筛选：</label>
+            <select id="gradeFilter" class="form-select">
+                <option value="">全部</option>
+                <option th:each="g : ${grades}" th:value="${g}" th:text="${g}"></option>
+            </select>
+        </div>
+    </div>
+
+    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addModal">添加班级</button>
+    <table class="table table-bordered table-hover">
+        <thead class="table-light">
+        <tr>
+            <th>ID</th>
+            <th>年级</th>
+            <th>班级名</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody id="classTableBody">
+        <tr th:each="cls : ${classesList}" th:data-grade="${cls.grade}">
+            <td th:text="${cls.cid}"></td>
+            <td th:text="${cls.grade}"></td>
+            <td th:text="${cls.cname}"></td>
+            <td>
+                <a th:href="@{/allocation/detail/{id}(id=${cls.cid})}" class="btn btn-sm btn-info">详情</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- 新增班级模态框 -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form th:action="@{/classes/add}" method="post" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">新增班级</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">年级</label>
+                    <input type="number" class="form-control" name="grade" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">班级名</label>
+                    <input type="text" class="form-control" name="cname" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary">保存</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/childManage/js/bootstrap-5.3.6-dist/bootstrap.bundle.min.js"></script>
+<script>
+    document.getElementById('gradeFilter').addEventListener('change', function() {
+        var grade = this.value;
+        var rows = document.querySelectorAll('#classTableBody tr');
+        rows.forEach(function(row) {
+            if (!grade || row.getAttribute('data-grade') === grade) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+</script>
+</body>
+</html>

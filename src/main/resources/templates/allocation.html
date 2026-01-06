@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>班级分配老师</title>
+    <link href="/childManage/css/bootstrap-5.3.6-dist/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-5">
+    <h2 class="mb-4">班级分配老师</h2>
+    <!-- 班级信息行 -->
+    <div class="mb-3">
+        <strong>班级ID：</strong><span id="cls-cid" th:text="${cls.cid}"></span>
+        <strong>年级：</strong><span th:text="${cls.grade}"></span>
+        <strong>班级名：</strong><span th:text="${cls.cname}"></span>
+    </div>
+
+    <!-- 编辑班级信息表单 -->
+    <form id="edit-class-form" class="row g-3 mb-4">
+        <input type="hidden" name="cid" th:value="${cls.cid}">
+        <div class="col-auto">
+            <label class="form-label">年级</label>
+            <input type="number" class="form-control" name="grade" th:value="${cls.grade}" required>
+        </div>
+        <div class="col-auto">
+            <label class="form-label">班级名</label>
+            <input type="text" class="form-control" name="cname" th:value="${cls.cname}" required>
+        </div>
+        <div class="col-auto align-self-end">
+            <button type="submit" class="btn btn-primary">保存</button>
+        </div>
+        <div class="col-12" id="edit-class-msg"></div>
+    </form>
+
+    <!-- 已分配老师 -->
+    <h4>已分配老师</h4>
+    <table class="table table-bordered">
+        <thead>
+        <tr>
+            <th>老师ID</th>
+            <th>姓名</th>
+            <th>课程</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="teacher : ${allocatedTeachers}">
+            <td th:text="${teacher.uid}"></td>
+            <td th:text="${teacher.uname}"></td>
+            <td th:text="${teacher.course}"></td>
+            <td>
+                <form th:action="@{/allocation/delete}" method="post" style="display:inline;">
+                    <input type="hidden" name="cid" th:value="${cls.cid}">
+                    <input type="hidden" name="uid" th:value="${teacher.uid}">
+                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('确定移除该老师吗？')">移除</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- 已分配学生 -->
+    <h4>已分配学生</h4>
+    <table class="table table-bordered">
+        <thead>
+        <tr>
+            <th>学生ID</th>
+            <th>姓名</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="student : ${allocatedStudents}">
+            <td th:text="${student.uid}"></td>
+            <td th:text="${student.uname}"></td>
+            <td>
+                <form th:action="@{/allocation/delete}" method="post" style="display:inline;">
+                    <input type="hidden" name="cid" th:value="${cls.cid}">
+                    <input type="hidden" name="uid" th:value="${student.uid}">
+                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('确定移除该学生吗？')">移除</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- 搜索老师表单 -->
+    <form th:action="@{/allocation/detail/{cid}(cid=${cls.cid})}" method="get" class="row g-2 mb-3">
+        <div class="col-auto">
+            <input type="text" class="form-control" name="searchUid" placeholder="按ID搜索" th:value="${searchUid}">
+        </div>
+        <div class="col-auto">
+            <input type="text" class="form-control" name="searchUname" placeholder="按姓名模糊搜索" th:value="${searchUname}">
+        </div>
+        <div class="col-auto">
+            <select class="form-select" name="searchCourse">
+                <option value="">全部科目</option>
+                <option th:each="c : ${courses}" th:value="${c.coname}" th:text="${c.coname}"
+                        th:selected="${searchCourse} == ${c.coname}"></option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-secondary">搜索</button>
+        </div>
+    </form>
+
+    <!-- 错误提示 -->
+    <div th:if="${param.errorMsg}" class="alert alert-danger" th:text="${param.errorMsg}"></div>
+
+    <!-- 搜索结果老师列表 -->
+    <h4>可分配老师列表</h4>
+    <table class="table table-bordered">
+        <thead>
+        <tr>
+            <th>老师ID</th>
+            <th>姓名</th>
+            <th>课程</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="t : ${allTeachers}">
+            <td th:text="${t.uid}"></td>
+            <td th:text="${t.uname}"></td>
+            <td th:text="${t.course}"></td>
+            <td>
+                <button type="button"
+                        class="btn btn-sm btn-success assign-btn"
+                        th:attr="data-uid=${t.uid}">
+                    分配
+                </button>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(allTeachers)}">
+            <td colspan="4" class="text-center text-muted">无符合条件的老师</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <a th:href="@{/classes}" class="btn btn-secondary mt-4">返回班级列表</a>
+
+    <form th:action="@{/allocation/detail/{cid}(cid=${cls.cid})}" method="get" class="row g-2 mb-3">
+        <input type="hidden" name="searchUid" th:value="${searchUid}">
+        <input type="hidden" name="searchUname" th:value="${searchUname}">
+        <input type="hidden" name="searchCourse" th:value="${searchCourse}">
+        <div class="col-auto">
+            <input type="text" class="form-control" name="searchStudentUid" placeholder="按学生ID搜索" th:value="${searchStudentUid}">
+        </div>
+        <div class="col-auto">
+            <input type="text" class="form-control" name="searchStudentUname" placeholder="按学生姓名模糊搜索" th:value="${searchStudentUname}">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-secondary">筛选</button>
+        </div>
+    </form>
+
+    <h4 class="mt-4">可分配学生列表</h4>
+    <table class="table table-bordered">
+        <thead>
+        <tr>
+            <th>学生ID</th>
+            <th>姓名</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="s : ${unallocatedStudents}">
+            <td th:text="${s.uid}"></td>
+            <td th:text="${s.uname}"></td>
+            <td>
+                <button type="button"
+                        class="btn btn-sm btn-success assign-student-btn"
+                        th:attr="data-uid=${s.uid}">
+                    分配
+                </button>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(unallocatedStudents)}">
+            <td colspan="3" class="text-center text-muted">无可分配学生</td>
+        </tr>
+        </tbody>
+    </table>
+
+</div>
+<script src="/childManage/js/bootstrap-5.3.6-dist/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script>
+    $(function () {
+        $('.assign-btn').click(function () {
+            var uid = $(this).data('uid');
+            var cid = $('#cls-cid').text().trim();
+            if (!confirm('确定要分配该老师吗？')) {
+                return;
+            }
+            var data = { cid: cid, uid: uid };
+            $.ajax({
+                url: '/childManage/allocation/add',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function (res) {
+                    if (res && res.success) {
+                        location.reload();
+                    } else {
+                        alert('更新失败：' + (res && res.msg ? res.msg : ''));
+                    }
+                },
+                error: function () {
+                    alert('请求失败');
+                }
+            });
+        });
+    });
+    $('.assign-student-btn').click(function () {
+        var uid = $(this).data('uid');
+        var cid = $('#cls-cid').text().trim();
+        if (!confirm('确定要分配该学生吗？')) {
+            return;
+        }
+        var data = { cid: cid, uid: uid };
+        $.ajax({
+            url: '/childManage/allocation/addStudent',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(data),
+            success: function (res) {
+                if (res && res.success) {
+                    location.reload();
+                } else {
+                    alert('更新失败：' + (res && res.msg ? res.msg : ''));
+                }
+            },
+            error: function () {
+                alert('请求失败');
+            }
+        });
+    });
+    $('#edit-class-form').submit(function (e) {
+        e.preventDefault();
+        var cid = $('#cls-cid').text().trim();
+        var grade = $(this).find('input[name="grade"]').val();
+        var cname = $(this).find('input[name="cname"]').val();
+        $.ajax({
+            url: '/childManage/classes/edit',
+            type: 'POST',
+            data: { cid: cid, grade: grade, cname: cname },
+            success: function (res) {
+                if (res && res.success) {
+                    $('#edit-class-msg').html('<div class="alert alert-success">更新成功</div>');
+                    setTimeout(function(){ location.reload(); }, 800);
+                } else {
+                    $('#edit-class-msg').html('<div class="alert alert-danger">更新失败：' + (res && res.msg ? res.msg : '') + '</div>');
+                }
+            },
+            error: function () {
+                $('#edit-class-msg').html('<div class="alert alert-danger">请求失败</div>');
+            }
+        });
+    });
+</script>
+</body>
+</html>

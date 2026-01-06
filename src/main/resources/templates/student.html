@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>学生管理</title>
+    <link href="/childManage/css/bootstrap-5.3.6-dist/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-5">
+    <h2 class="mb-4">学生管理</h2>
+    <!-- 搜索表单 -->
+    <form class="row g-3 mb-3" th:action="@{/student}" method="get">
+        <div class="col-auto">
+            <input type="text" class="form-control" name="uid" placeholder="按ID搜索" th:value="${param.uid}">
+        </div>
+        <div class="col-auto">
+            <input type="text" class="form-control" name="uname" placeholder="按姓名模糊搜索" th:value="${param.uname}">
+        </div>
+        <div class="col-auto">
+            <select class="form-select" name="cid">
+                <option value="">全部班级</option>
+                <option value="-1" th:selected="${param.cid} == -1">未分配</option>
+                <option th:each="cls : ${classesList}"
+                        th:value="${cls.cid}"
+                        th:text="${cls.grade + '级' + cls.cname}"
+                        th:selected="${param.cid} == ${cls.cid}">
+                </option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">搜索</button>
+        </div>
+    </form>
+    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addModal">新增学生</button>
+    <table class="table table-bordered table-hover">
+        <thead class="table-light">
+        <tr>
+            <th>ID</th>
+            <th>姓名</th>
+            <th>班级</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="student : ${students}">
+            <td th:text="${student.uid}"></td>
+            <td th:text="${student.uname}"></td>
+            <td>
+            <span th:if="${studentClassMap[student.uid] != null}"
+                  th:text="${studentClassMap[student.uid].grade + '级' + studentClassMap[student.uid].cname}"></span>
+                <span th:if="${studentClassMap[student.uid] == null}" class="text-muted">未分配</span>
+            </td>
+            <td>
+                <button class="btn btn-sm btn-warning"
+                        data-bs-toggle="modal"
+                        data-bs-target="#editModal"
+                        th:attr="data-id=${student.uid},data-uname=${student.uname}">
+                    编辑
+                </button>
+                <form th:action="@{/student/delete/{id}(id=${student.uid})}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('确定删除吗？')">删除</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- 新增学生模态框 -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form th:action="@{/student/add}" method="post" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">新增学生</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">姓名</label>
+                    <input type="text" class="form-control" name="uname" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary">保存</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 编辑学生模态框 -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form th:action="@{/student/edit}" method="post" class="modal-content">
+            <input type="hidden" name="uid" id="edit-uid">
+            <div class="modal-header">
+                <h5 class="modal-title">编辑学生</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">姓名</label>
+                    <input type="text" class="form-control" name="uname" id="edit-uname" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary">保存</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/childManage/js/bootstrap-5.3.6-dist/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var editModal = document.getElementById('editModal');
+        editModal.addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget;
+            document.getElementById('edit-uid').value = button.getAttribute('data-id');
+            document.getElementById('edit-uname').value = button.getAttribute('data-uname');
+        });
+    });
+</script>
+</body>
+</html>

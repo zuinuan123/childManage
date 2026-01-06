@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.niit.childManage.mapper.CourseMapper">
+
+    <select id="selectById" resultType="com.niit.childManage.pojo.Course">
+        SELECT * FROM course WHERE course = #{course}
+    </select>
+
+    <select id="selectAll" resultType="com.niit.childManage.pojo.Course">
+        SELECT * FROM course
+    </select>
+
+    <insert id="insert" parameterType="com.niit.childManage.pojo.Course" useGeneratedKeys="true" keyProperty="course">
+        INSERT INTO course (coname) VALUES (#{coname})
+    </insert>
+
+    <update id="update" parameterType="com.niit.childManage.pojo.Course">
+        UPDATE course SET coname = #{coname} WHERE course = #{course}
+    </update>
+
+    <delete id="delete" parameterType="int">
+        DELETE FROM course WHERE course = #{course}
+    </delete>
+
+</mapper>

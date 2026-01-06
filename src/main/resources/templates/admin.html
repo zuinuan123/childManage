@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>管理员信息</title>
+    <link href="/childManage/css/bootstrap-5.3.6-dist/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-5">
+    <h2 class="mb-4">管理员信息</h2>
+    <div class="card mb-4">
+        <div class="card-body">
+            <form th:action="@{/admin/update}" method="post" class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">管理员账号</label>
+                    <input type="text" class="form-control" name="name" th:value="${admin.name}" readonly>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">新密码</label>
+                    <input type="password" class="form-control" name="password" required>
+                </div>
+                <input type="hidden" name="id" th:value="${admin.id}">
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">修改密码</button>
+                </div>
+            </form>
+            <div th:if="${msg}" class="alert alert-info mt-3" th:text="${msg}"></div>
+        </div>
+    </div>
+
+    <!-- 添加管理员按钮 -->
+    <button class="btn btn-success mb-3" data-bs-toggle="modal" data-bs-target="#addAdminModal">添加管理员</button>
+
+    <!-- 管理员列表 -->
+    <div class="card">
+        <div class="card-header">管理员列表</div>
+        <div class="card-body p-0">
+            <table class="table table-bordered mb-0">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>账号</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="a : ${adminList}">
+                    <td th:text="${a.id}"></td>
+                    <td th:text="${a.name}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 添加管理员模态框 -->
+<div class="modal fade" id="addAdminModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form th:action="@{/admin/add}" method="post" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">添加管理员</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">账号</label>
+                    <input type="text" class="form-control" name="name" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">密码</label>
+                    <input type="password" class="form-control" name="password" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-success">添加</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/childManage/js/bootstrap-5.3.6-dist/bootstrap.bundle.min.js"></script>
+</body>
+</html>

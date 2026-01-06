@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>老师管理</title>
+    <link href="/childManage/css/bootstrap-5.3.6-dist/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-5">
+    <h2 class="mb-4">老师管理</h2>
+    <!-- 搜索表单 -->
+    <form class="row g-3 mb-3" th:action="@{/teacher}" method="get">
+        <div class="col-auto">
+            <input type="text" class="form-control" name="uid" placeholder="按ID搜索" th:value="${param.uid}">
+        </div>
+        <div class="col-auto">
+            <input type="text" class="form-control" name="uname" placeholder="按姓名模糊搜索" th:value="${param.uname}">
+        </div>
+        <div class="col-auto">
+            <select class="form-select" name="course">
+                <option value="">按课程筛选</option>
+                <option th:each="c : ${courses}" th:value="${c.coname}" th:text="${c.coname}" th:selected="${param.course} == ${c.coname}"></option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <select class="form-select" name="cid">
+                <option value="">全部班级</option>
+                <option th:each="cls : ${classesList}"
+                        th:value="${cls.cid}"
+                        th:text="${cls.grade + '级' + cls.cname}"
+                        th:selected="${param.cid} == ${cls.cid}">
+                </option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">搜索</button>
+        </div>
+    </form>
+    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addModal">新增老师</button>
+    <table class="table table-bordered table-hover">
+        <thead class="table-light">
+        <tr>
+            <th>ID</th>
+            <th>姓名</th>
+            <th>课程</th>
+            <th>所教班级</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="teacher : ${teachers}">
+            <td th:text="${teacher.uid}"></td>
+            <td th:text="${teacher.uname}"></td>
+            <td th:text="${teacher.course}"></td>
+            <td th:text="${teacherClassMap[teacher.uid]}"></td>
+            <td>
+                <button class="btn btn-sm btn-warning"
+                        data-bs-toggle="modal"
+                        data-bs-target="#editModal"
+                        th:attr="data-id=${teacher.uid},data-uname=${teacher.uname},data-course=${teacher.course}">
+                    编辑
+                </button>
+                <form th:action="@{/teacher/delete/{id}(id=${teacher.uid})}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('确定删除吗？')">删除</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- 新增老师模态框 -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form th:action="@{/teacher/add}" method="post" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">新增老师</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">姓名</label>
+                    <input type="text" class="form-control" name="uname" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">课程</label>
+                    <select class="form-select" name="course" required>
+                        <option value="">请选择课程</option>
+                        <option th:each="c : ${courses}" th:value="${c.coname}" th:text="${c.coname}"></option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary">保存</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 编辑老师模态框 -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form th:action="@{/teacher/edit}" method="post" class="modal-content">
+            <input type="hidden" name="uid" id="edit-uid">
+            <div class="modal-header">
+                <h5 class="modal-title">编辑老师</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">姓名</label>
+                    <input type="text" class="form-control" name="uname" id="edit-uname" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">课程</label>
+                    <select class="form-select" name="course" id="edit-course" required>
+                        <option value="">请选择课程</option>
+                        <option th:each="c : ${courses}" th:value="${c.coname}" th:text="${c.coname}"></option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary">保存</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/childManage/js/bootstrap-5.3.6-dist/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var editModal = document.getElementById('editModal');
+        editModal.addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget;
+            document.getElementById('edit-uid').value = button.getAttribute('data-id');
+            document.getElementById('edit-uname').value = button.getAttribute('data-uname');
+            // 设置下拉选中
+            var course = button.getAttribute('data-course');
+            var select = document.getElementById('edit-course');
+            for (var i = 0; i < select.options.length; i++) {
+                if (select.options[i].value === course) {
+                    select.selectedIndex = i;
+                    break;
+                }
+            }
+        });
+    });
+</script>
+</body>
+</html>

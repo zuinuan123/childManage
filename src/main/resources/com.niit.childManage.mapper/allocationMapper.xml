@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.niit.childManage.mapper.AllocationMapper">
+
+    <select id="selectById" resultType="com.niit.childManage.pojo.Allocation">
+        SELECT * FROM allocation WHERE cid = #{cid} AND uid = #{uid}
+    </select>
+
+    <select id="selectAll" resultType="com.niit.childManage.pojo.Allocation">
+        SELECT * FROM allocation
+    </select>
+
+    <insert id="insert" parameterType="com.niit.childManage.pojo.Allocation">
+        INSERT INTO allocation (cid, uid) VALUES (#{cid}, #{uid})
+    </insert>
+
+    <delete id="delete">
+        DELETE FROM allocation WHERE cid = #{cid} AND uid = #{uid}
+    </delete>
+
+</mapper>
